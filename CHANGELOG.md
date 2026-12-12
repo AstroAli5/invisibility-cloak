@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 First public release.
 
 ### Added
-- Real-time invisibility cloak: capture the empty room, click a bright cloth, and it turns see-through.
+- Capture the empty room, click a bright cloth, and the cloth turns see-through in real time.
 - Click-to-pick cloak colour, tolerance slider, and cloak on/off toggle.
 - MP4 recording and PNG photos, saved to `Videos › Invisibility Cloak`.
 - Per-user installer with Start menu and desktop shortcuts and a clean uninstaller.

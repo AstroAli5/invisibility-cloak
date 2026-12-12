@@ -56,9 +56,10 @@ jobs:
             dist/InvisibilityCloak-Setup.exe
             dist/InvisibilityCloak.exe
           body: |
-            ### Download
-            - **InvisibilityCloak-Setup.exe**: installs the app with Start menu and desktop shortcuts. No admin rights needed.
-            - **InvisibilityCloak.exe**: the portable version. Just run it, nothing to install.
+            Hold up a bright cloth and it turns see-through on your webcam, in real time.
 
-            Windows may say "Windows protected your PC" because the app isn't code-signed. Click **More info** then **Run anyway**.
-            Needs Windows 10 or 11 with the Edge WebView2 runtime, which almost every PC already has.
+            Download `InvisibilityCloak-Setup.exe` to install the app with Start menu and desktop shortcuts (no admin rights needed), or `InvisibilityCloak.exe` to run it without installing.
+
+            Windows may warn that it "protected your PC" because the app isn't code-signed. Click More info, then Run anyway. The app needs Windows 10 or 11 with the Edge WebView2 runtime, which almost every PC already has.
+
+            See [CHANGELOG.md](https://github.com/AstroAli5/invisibility-cloak/blob/main/CHANGELOG.md) for what changed.
