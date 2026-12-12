@@ -60,6 +60,6 @@ jobs:
 
             Download `InvisibilityCloak-Setup.exe` to install the app with Start menu and desktop shortcuts (no admin rights needed), or `InvisibilityCloak.exe` to run it without installing.
 
-            Windows may warn that it "protected your PC" because the app isn't code-signed. Click More info, then Run anyway. The app needs Windows 10 or 11 with the Edge WebView2 runtime, which almost every PC already has.
+            The app isn't code-signed yet. If Chrome holds the download as "not commonly downloaded", open its downloads list and choose Keep (in Edge: Keep, then Keep anyway). When you run it, Windows may warn that it "protected your PC": click More info, then Run anyway. The app needs Windows 10 or 11 with the Edge WebView2 runtime, which almost every PC already has.
 
             See [CHANGELOG.md](https://github.com/AstroAli5/invisibility-cloak/blob/main/CHANGELOG.md) for what changed.

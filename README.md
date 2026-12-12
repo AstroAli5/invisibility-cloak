@@ -31,7 +31,9 @@ The app works with any saturated colour you pick, and it warns you when you clic
 
 ## Quick start
 
-1. Download [`InvisibilityCloak-Setup.exe`](https://github.com/AstroAli5/invisibility-cloak/releases/latest) and run it. Windows may warn that it "protected your PC" because the app isn't code-signed yet. Click **More info**, then **Run anyway**.
+1. Download [`InvisibilityCloak-Setup.exe`](https://github.com/AstroAli5/invisibility-cloak/releases/latest) and run it. The app is new and isn't code-signed yet, so your browser and Windows will both be cautious:
+   - Chrome may hold the file and say it "isn't commonly downloaded". Open the downloads list (the arrow at the top right of Chrome) and choose **Keep**. In Edge, choose **Keep**, then **Keep anyway**.
+   - When you run it, Windows may warn that it "protected your PC". Click **More info**, then **Run anyway**.
 2. Press **Capture background** (or <kbd>B</kbd>) and get completely out of the camera's view during the 3-second countdown.
 3. Come back holding a bright cloth and click on it in the video. The cloth turns see-through.
 4. Press <kbd>R</kbd> to record.
