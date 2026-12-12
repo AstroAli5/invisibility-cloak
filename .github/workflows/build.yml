@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packaging and test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis binutils-mingw-w64-x86-64 ffmpeg
+          pip install playwright
+
+      - name: Build the Windows app and installer
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export VERSION="${GITHUB_REF_NAME#v}"; fi
+          ./build.sh
+
+      - name: End-to-end test (real page in Chrome, fake webcam)
+        env:
+          GOFLAGS: -mod=mod
+          GOPROXY: "off"
+        run: |
+          go build -o dist/cloak-linux .
+          python tests/e2e.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InvisibilityCloak-windows
+          path: dist/*.exe
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/InvisibilityCloak-Setup.exe
+            dist/InvisibilityCloak.exe
+          body: |
+            ### Download
+            - **InvisibilityCloak-Setup.exe**: installs the app with Start menu and desktop shortcuts. No admin rights needed.
+            - **InvisibilityCloak.exe**: the portable version. Just run it, nothing to install.
+
+            Windows may say "Windows protected your PC" because the app isn't code-signed. Click **More info** then **Run anyway**.
+            Needs Windows 10 or 11 with the Edge WebView2 runtime, which almost every PC already has.

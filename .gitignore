@@ -1,0 +1,5 @@
+dist/
+*.syso
+tests/feed.y4m
+tests/shots/
+__pycache__/

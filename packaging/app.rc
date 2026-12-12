@@ -1,0 +1,23 @@
+1 ICON "icon.ico"
+
+1 VERSIONINFO
+FILEVERSION @VER_COMMA@
+PRODUCTVERSION @VER_COMMA@
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Invisibility Cloak"
+      VALUE "ProductName", "Invisibility Cloak"
+      VALUE "FileVersion", "@VER@"
+      VALUE "ProductVersion", "@VER@"
+      VALUE "LegalCopyright", "(c) 2026 Ali Mohamed, MIT License"
+      VALUE "OriginalFilename", "InvisibilityCloak.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
