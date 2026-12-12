@@ -13,14 +13,14 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -28,7 +28,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends nsis binutils-mingw-w64-x86-64 ffmpeg
-          pip install playwright
+          pip install playwright numpy
 
       - name: Build the Windows app and installer
         run: |
@@ -43,14 +43,14 @@ jobs:
           go build -o dist/cloak-linux .
           python tests/e2e.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: InvisibilityCloak-windows
           path: dist/*.exe
 
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/InvisibilityCloak-Setup.exe
