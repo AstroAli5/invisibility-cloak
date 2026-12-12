@@ -25,7 +25,7 @@ Hold up a bright cloth and it turns see-through on your webcam, in real time.
 
 You capture your empty room once, then hold up a cloth in one bright colour and click it. The app swaps every pixel of that colour for the room behind it, so the cloth looks transparent. It's the old movie trick, done with a webcam and some colour maths.
 
-The app works with any saturated colour you pick, and it warns you when you click something grey, white or black that would make random parts of the room vanish. Clips save as MP4 and photos as PNG, both to `Videos\Invisibility Cloak`. Everything runs on your PC, so the camera feed never goes online.
+Only things that weren't there when you captured the room can turn invisible, so the room itself never disappears, even in a dim room at night. That also means the cloth can be any colour, black and white included, as long as it's different from what you're wearing. Clips save as MP4 and photos as PNG, both to `Videos\Invisibility Cloak`. Everything runs on your PC, so the camera feed never goes online.
 
 <a id="quick-start"></a>
 
@@ -35,7 +35,7 @@ The app works with any saturated colour you pick, and it warns you when you clic
    - Chrome may hold the file and say it "isn't commonly downloaded". Open the downloads list (the arrow at the top right of Chrome) and choose **Keep**. In Edge, choose **Keep**, then **Keep anyway**.
    - When you run it, Windows may warn that it "protected your PC". Click **More info**, then **Run anyway**.
 2. Press **Capture background** (or <kbd>B</kbd>) and get completely out of the camera's view during the 3-second countdown.
-3. Come back holding a bright cloth and click on it in the video. The cloth turns see-through.
+3. Come back holding a cloth in one solid colour that's different from your clothes, and click on it in the video. The cloth turns see-through.
 4. Press <kbd>R</kbd> to record.
 
 | Key | Action |
@@ -47,7 +47,7 @@ The app works with any saturated colour you pick, and it warns you when you clic
 | <kbd>S</kbd> | Save a photo |
 
 > [!TIP]
-> Keep the camera still and the light steady, and capture the background again if either changes. Pick a colour your room doesn't have, because anything that matches the cloth disappears with it. Red works in most rooms.
+> Keep the camera still and the light steady. If either changes, the app pauses the cloak and asks you to capture the background again. Pick a cloth colour that's different from your clothes and skin, because anything of yours in that colour turns invisible too.
 
 <a id="how-it-works"></a>
 
@@ -55,18 +55,19 @@ The app works with any saturated colour you pick, and it warns you when you clic
 
 ```mermaid
 flowchart LR
-    cam([Webcam frame]) --> hsv[Mirror, shrink,<br/>convert to HSV]
-    hsv --> test{Close to the cloth's hue<br/>and colourful enough?}
+    cam([Webcam frame]) --> hsv[Mirror, shrink,<br/>smooth noise]
+    hsv --> test{In front of the room<br/>and the cloth's colour?}
     test --> mask[Mask]
     mask --> clean[Erode + dilate<br/>+ soft edges]
-    plate[(Empty-room plate<br/>average of 10 frames)] --> swap
+    plate[(Empty-room plate<br/>average of 10 frames)] --> test
+    plate --> swap
     clean --> swap[Swap masked pixels<br/>for the room]
     swap --> out([Screen and recording])
 ```
 
 The app is a small Go program that opens a window with Windows' built-in Edge WebView2 engine and serves it one page from `127.0.0.1`. The computer vision happens in that page, in plain JavaScript.
 
-Each frame is checked at half resolution. A pixel counts as cloak when its hue is within the tolerance of the colour you clicked and it is saturated and bright enough, which keeps walls and shadows out of the mask. Hue wraps around, so a red cloth matches on both sides of 0°. An erode pass removes speckles, a dilate pass covers the cloth's edges, and a blur softens the cut. The masked area is then punched out of the live frame so the saved empty-room plate shows through. Recording uses `MediaRecorder` on the canvas, and the Go side writes the file to your Videos folder.
+Each frame is shrunk to half size and slightly blurred to calm webcam noise. A pixel counts as cloak only when it differs from the saved empty room, so nothing that was already in the room can vanish, and when its colour is close to the colour you clicked. Colour is compared as brightness plus chroma divided by brightness, which keeps a cloth's shadows and folds matching its lit parts and lets greys, whites and blacks work. The bar for "different from the room" scales with the room's brightness, because a dark room squashes all colours together. Open and close passes clean up speckles and fill holes, the mask is smoothed over a few frames so it doesn't flicker, and a blur softens the cut. The masked area is then punched out of the live frame so the saved empty-room plate shows through. Recording uses `MediaRecorder` on the canvas, and the Go side writes the file to your Videos folder.
 
 <a id="build-from-source"></a>
 

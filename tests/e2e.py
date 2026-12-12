@@ -63,6 +63,8 @@ def main():
             sx = W / 640
             cloth = (int((639 - 320) * sx), int(225 * sx))    # mirrored feed coords -> app coords
             body = (int((639 - 210) * sx), int(100 * sx))
+            poster = (int((639 - 80) * sx), int(90 * sx))           # green poster on the wall
+            bluebox = (int((639 - 540) * sx), int(265 * sx))        # blue box in the room
             print("ok  camera running", W, H)
 
             raw = lambda x, y: page.evaluate(f"Array.from(sctx.getImageData({x >> 1},{y >> 1},1,1).data.slice(0,3))")
@@ -78,17 +80,16 @@ def main():
 
             # pure colour logic: grey is rejected, red split across hue 178/2 stays red
             checks = page.evaluate("""() => {
-              const grey = new Uint8ClampedArray(9*9*4).fill(128);
-              const wrap = new Uint8ClampedArray(9*9*4);
-              for (let i = 0; i < 81; i++) wrap.set(i % 2 ? [220, 0, 8, 255] : [220, 8, 0, 255], i * 4);
-              const phone = new Uint8ClampedArray(9*9*4);
-              for (let i = 0; i < 81; i++) phone.set([150, 160, 175, 255], i * 4);  // bluish-grey phone case
-              const g = pickColor(grey, 9, 9, 4, 4), r = pickColor(wrap, 9, 9, 4, 4), ph = pickColor(phone, 9, 9, 4, 4);
-              return {greySat: g.s, redHue: r.h, phoneSat: ph.s, minSat: MIN_SAT};
+              const patch = rgb => { const a = new Uint8ClampedArray(11 * 11 * 4);
+                for (let i = 0; i < 121; i++) a.set([...rgb, 255], i * 4); return a; };
+              const red = pickColor(patch([205, 35, 45]), 11, 11, 5, 5), grey = pickColor(patch([128, 128, 128]), 11, 11, 5, 5);
+              return {redFold: colourMatch(red, 160, 24, 34, 1), redSkin: colourMatch(red, 224, 172, 140, 1),
+                      redGrey: colourMatch(red, 128, 128, 128, 1), greyLighter: colourMatch(grey, 150, 150, 150, 1),
+                      greyBlack: colourMatch(grey, 30, 30, 30, 1), greySkin: colourMatch(grey, 224, 172, 140, 1)};
             }""")
-            assert checks["greySat"] < checks["minSat"] and checks["phoneSat"] < checks["minSat"], checks
-            assert checks["redHue"] >= 176 or checks["redHue"] <= 3, checks
-            print("ok  colour picking", checks)
+            assert checks == {"redFold": True, "redSkin": False, "redGrey": False,
+                              "greyLighter": True, "greyBlack": False, "greySkin": False}, checks
+            print("ok  colour matching: folds match, skin/other shades do not, greys work")
 
             # step 1: start the background grab right as the empty-room part of the loop begins
             page.screenshot(path=f"{SHOTS}/1-start.png")
@@ -102,12 +103,18 @@ def main():
             page.wait_for_function("haveBg", timeout=5000)
             print("ok  background captured")
 
-            # step 2: click the cloth once it's back in shot
+            # step 2: clicking the room is refused, clicking the cloth works
             wait_phase(RED)
             box = page.locator("#out").bounding_box()
             k = min(box["width"] / W, box["height"] / H)
-            page.mouse.click(box["x"] + (box["width"] - W * k) / 2 + cloth[0] * k,
-                             box["y"] + (box["height"] - H * k) / 2 + cloth[1] * k)
+            click = lambda x, y: page.mouse.click(box["x"] + (box["width"] - W * k) / 2 + x * k,
+                                                  box["y"] + (box["height"] - H * k) / 2 + y * k)
+            click(*poster)
+            page.wait_for_function("document.getElementById('toast').textContent.includes('part of the room')", timeout=3000)
+            assert page.evaluate("target === null"), "a click on the room must not set the cloak colour"
+            print("ok  clicking the room is refused")
+            wait_phase(RED)
+            click(*cloth)
             page.wait_for_function("target !== null", timeout=3000)
             print("ok  cloak colour picked", page.evaluate("target"))
             page.wait_for_timeout(250)
@@ -117,6 +124,17 @@ def main():
             assert near(shown(*body), GREY), f"rest of the person stays visible, got {shown(*body)}"
             page.screenshot(path=f"{SHOTS}/3-invisible.png")
             print("ok  cloth is invisible, person still visible")
+
+            # the room can never vanish, even when the cloak colour matches part of it (the blue box)
+            saved = page.evaluate("target")
+            page.evaluate("""() => { const a = new Uint8ClampedArray(11 * 11 * 4);
+              for (let i = 0; i < 121; i++) a.set([40, 70, 200, 255], i * 4); target = pickColor(a, 11, 11, 5, 5); maskF.fill(0); }""")
+            page.wait_for_timeout(300)
+            assert near(shown(*bluebox), raw(*bluebox)), f"room pixel changed: {shown(*bluebox)} vs {raw(*bluebox)}"
+            page.evaluate("t => { target = t; maskF.fill(0); }", saved)
+            wait_phase(RED)
+            page.wait_for_timeout(250)
+            print("ok  room stays put even when the cloak colour matches it")
 
             # Space toggles the effect
             page.keyboard.press(" ")

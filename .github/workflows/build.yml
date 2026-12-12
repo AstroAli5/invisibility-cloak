@@ -42,6 +42,7 @@ jobs:
         run: |
           go build -o dist/cloak-linux .
           python tests/e2e.py
+          python tests/dark_room.py
 
       - uses: actions/upload-artifact@v7
         with:
